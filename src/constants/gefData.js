@@ -75,17 +75,7 @@ export const CONFERENCE_TRACKS = [
   },
 ];
 
-export const PARTICIPANT_CATEGORIES = [
-  'Speaker',
-  'Delegate',
-  'Entrepreneur',
-  'Investor',
-  'Partner',
-  'Guest',
-  'Advisory Board',
-  'Conference Chair',
-  'Custom / Other',
-];
+export const PARTICIPANT_CATEGORIES = ['Delegate'];
 
 export const OUTPUT_FORMATS = [
   {
@@ -158,11 +148,16 @@ Know more: https://gefofficial.com/GEFPune2027
 
 export const buildCaptions = ({ name, categoryLabel, designation, organisation }) => {
   const cleanName = (name || '').trim();
-  const rolePhrase = categoryLabel ? ` as a ${categoryLabel}` : '';
+  const isSpeaker = (categoryLabel || '').toLowerCase() === 'speaker';
+  const rolePhrase = isSpeaker ? ' as a Speaker' : '';
   const orgPhrase = organisation ? ` (${organisation.trim()})` : '';
   const identityLine = cleanName
-    ? `Delighted to share that I am joining Global Entrepreneurs Forum – GEF Pune 2027${rolePhrase}${orgPhrase}!`
-    : `Delighted to be part of Global Entrepreneurs Forum – GEF Pune 2027!`;
+    ? isSpeaker
+      ? `Honoured to join Global Entrepreneurs Forum – GEF Pune 2027 as a Speaker${orgPhrase}!`
+      : `Delighted to share that I am joining Global Entrepreneurs Forum – GEF Pune 2027${orgPhrase}!`
+    : isSpeaker
+      ? `Honoured to be a Speaker at Global Entrepreneurs Forum – GEF Pune 2027!`
+      : `Delighted to be part of Global Entrepreneurs Forum – GEF Pune 2027!`;
 
   const linkedin = `${identityLine}
 
@@ -179,7 +174,7 @@ Know more: https://gefofficial.com/GEFPune2027
 
 #GEFPune2027 #GlobalEntrepreneursForum #Entrepreneurship #Networking #ViksitBharat2047`;
 
-  const instagram = `Excited to join Global Entrepreneurs Forum – GEF Pune 2027${rolePhrase}!${designation ? `\n${designation.trim()}${organisation ? ` · ${organisation.trim()}` : ''}` : ''}
+  const instagram = `${isSpeaker ? 'Honoured to speak at' : 'Excited to join'} Global Entrepreneurs Forum – GEF Pune 2027${rolePhrase}!${designation ? `\n${designation.trim()}${organisation ? ` · ${organisation.trim()}` : ''}` : ''}
 
 15, 16 & 17 January 2027
 The Orchid Hotel, Balewadi, Pune

@@ -621,20 +621,23 @@ const renderSquarePosterLayout = (ctx, W, H, data, logoImg, photoImg, qrImg, par
   ctx.restore();
 
   // 2. Middle Split: Portrait Left + Editorial Copy Right
+  const showBadge = Boolean(data.showCategoryBadge);
   const cx = 278 * s;
-  const cy = 336 * s;
-  const r = 184 * s;
+  const cy = (showBadge ? 336 : 346) * s;
+  const r = (showBadge ? 184 : 192) * s;
   drawCircularPortraitWithArc(ctx, photoImg, cx, cy, r, data.crop, 8 * s);
-  drawCategoryBadge(ctx, data.categoryLabel, cx, cy + r + 14 * s, Math.round(18 * s), 22 * s, 36 * s);
+  if (showBadge) {
+    drawCategoryBadge(ctx, data.categoryLabel, cx, cy + r + 14 * s, Math.round(18 * s), 22 * s, 36 * s);
+  }
 
   const tx = 524 * s;
   const maxTextW = W - tx - 38 * s;
   ctx.save();
   ctx.textAlign = 'left';
 
-  ctx.font = `800 ${Math.round(26 * s)}px "Plus Jakarta Sans", Inter, sans-serif`;
+  ctx.font = `800 ${Math.round((showBadge ? 23 : 26) * s)}px "Plus Jakarta Sans", Inter, sans-serif`;
   ctx.fillStyle = COLORS.goldRich;
-  ctx.fillText('JOIN ME AT THE', tx, 180 * s);
+  ctx.fillText(showBadge ? 'JOIN ME AS A SPEAKER AT' : 'JOIN ME AT THE', tx, 180 * s);
 
   ctx.font = `800 ${Math.round(37 * s)}px "Plus Jakarta Sans", Inter, sans-serif`;
   ctx.fillStyle = COLORS.navyPrimary;
@@ -898,9 +901,11 @@ const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
   // 4. Curved Ring Typography (Deep Navy matching reference)
   const textRadius = (rOuter - 14 + rInner) / 2;
 
+  // Top center arc: I AM ATTENDING (or OFFICIAL SPEAKER on /speaker)
+  const topArcText = data.showCategoryBadge && data.categoryLabel ? `OFFICIAL ${data.categoryLabel.toUpperCase()}` : 'I AM ATTENDING';
   drawTextAlongArc(
     ctx,
-    'I AM ATTENDING',
+    topArcText,
     cx,
     cy,
     textRadius,
@@ -1075,19 +1080,26 @@ const renderVerticalStoryOrStatus = (ctx, W, H, data, logoImg, photoImg, qrImg, 
   ctx.stroke();
   ctx.restore();
 
-  // 2. Hero Circular Portrait + Category Badge (larger hero portrait for clean vertical fill)
-  const r = 228;
-  const cy = topOffset + 338;
+  // 2. Hero Circular Portrait + Category Badge (omit badge on Delegate layout)
+  const showBadge = Boolean(data.showCategoryBadge);
+  const r = showBadge ? 228 : 234;
+  const cy = topOffset + (showBadge ? 338 : 344);
   drawCircularPortraitWithArc(ctx, photoImg, W / 2, cy, r, data.crop, 9);
-  drawCategoryBadge(ctx, data.categoryLabel, W / 2, cy + r + 14, 23, 32, 44);
+  if (showBadge) {
+    drawCategoryBadge(ctx, data.categoryLabel, W / 2, cy + r + 14, 23, 32, 44);
+  }
 
   // 3. Joining Headline + Participant Name + Optional Credentials
   ctx.save();
   ctx.textAlign = 'center';
-  let ty = cy + r + 78;
+  let ty = cy + r + (showBadge ? 78 : 58);
   ctx.font = '800 24px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillStyle = COLORS.goldRich;
-  ctx.fillText('JOINING AT GLOBAL ENTREPRENEURS FORUM', W / 2, ty);
+  ctx.fillText(
+    showBadge ? 'SPEAKER AT GLOBAL ENTREPRENEURS FORUM' : 'JOINING AT GLOBAL ENTREPRENEURS FORUM',
+    W / 2,
+    ty
+  );
 
   ty += 56;
   const displayName = (data.name || 'YOUR FULL NAME').toUpperCase();
@@ -1343,11 +1355,14 @@ const renderVerticalStoryOrStatus = (ctx, W, H, data, logoImg, photoImg, qrImg, 
 const renderLinkedInLandscape = (ctx, W, H, data, logoImg, photoImg, qrImg, partnersImg) => {
   drawWhiteExecutiveBackdrop(ctx, W, H, false);
 
+  const showBadge = Boolean(data.showCategoryBadge);
   const portraitCx = 198;
-  const portraitCy = 224;
-  const r = 146;
+  const portraitCy = showBadge ? 224 : 238;
+  const r = showBadge ? 146 : 154;
   drawCircularPortraitWithArc(ctx, photoImg, portraitCx, portraitCy, r, data.crop, 7);
-  drawCategoryBadge(ctx, data.categoryLabel, portraitCx, portraitCy + r + 14, 16, 20, 32);
+  if (showBadge) {
+    drawCategoryBadge(ctx, data.categoryLabel, portraitCx, portraitCy + r + 14, 16, 20, 32);
+  }
 
   const rx = 402;
   const rightMaxW = W - rx - 150;
@@ -1443,9 +1458,12 @@ export const renderDPToCanvas = async (canvas, formData, formatKey = 'instagram_
       ? (formData.customCategory || '').trim() || 'Participant'
       : formData.category || 'Delegate';
 
+  const showCategoryBadge = categoryLabel.toLowerCase() !== 'delegate';
+
   const renderData = {
     ...formData,
     categoryLabel,
+    showCategoryBadge,
   };
 
   ctx.clearRect(0, 0, W, H);

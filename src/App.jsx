@@ -19,7 +19,6 @@ import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-
 import {
   GEF_EVENT,
   OFFICIAL_STATS,
-  PARTICIPANT_CATEGORIES,
   OUTPUT_FORMATS,
 } from './constants/gefData';
 import { renderDPToCanvas, exportDPBlob } from './utils/gefCanvasRenderer';
@@ -31,7 +30,8 @@ import { useAuth } from './context/AuthContext';
 import AdminLogin from './pages/AdminLogin';
 import ProtectedRoute from './components/ProtectedRoute';
 
-function GefLandingAndGenerator() {
+function GefLandingAndGenerator({ mode = 'delegate' }) {
+  const isSpeaker = mode === 'speaker';
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -39,7 +39,7 @@ function GefLandingAndGenerator() {
   const [scrolled, setScrolled] = useState(false);
 
   const [formData, setFormData] = useState({
-    category: 'Delegate',
+    category: isSpeaker ? 'Speaker' : 'Delegate',
     customCategory: '',
     photo: null,
     crop: { zoom: 1, panX: 0, panY: 0 },
@@ -77,13 +77,13 @@ function GefLandingAndGenerator() {
 
   const handleDownloadFormat = async (formatKey = activeFormat, mimeType = 'image/png') => {
     setFormError('');
-    if (!formData.photo) {
-      setFormError('Please upload your photograph in Step 2 before downloading.');
+    if (formatKey !== 'profile' && !formData.name.trim()) {
+      setFormError('Please enter your Full Name in Step 1 before downloading this format.');
       document.getElementById('dp-generator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
-    if (formatKey !== 'profile' && !formData.name.trim()) {
-      setFormError('Please enter your Full Name in Step 3 before downloading this format.');
+    if (!formData.photo) {
+      setFormError('Please upload your photograph in Step 2 before downloading.');
       document.getElementById('dp-generator')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return;
     }
@@ -109,16 +109,12 @@ function GefLandingAndGenerator() {
 
   const handleGenerateDP = async () => {
     setFormError('');
+    if (!formData.name.trim()) {
+      setFormError('Please enter your Full Name in Step 1.');
+      return;
+    }
     if (!formData.photo) {
       setFormError('Please upload your photograph in Step 2.');
-      return;
-    }
-    if (!formData.name.trim()) {
-      setFormError('Please enter your Full Name in Step 3.');
-      return;
-    }
-    if (formData.category === 'Custom / Other' && !formData.customCategory.trim()) {
-      setFormError('Please enter your custom participant category label.');
       return;
     }
 
@@ -207,7 +203,7 @@ function GefLandingAndGenerator() {
             <div className="gef-brand-divider" />
             <div className="gef-brand-event">
               <strong>GEF PUNE 2027</strong>
-              <span>Official Social DP Generator</span>
+              <span>{isSpeaker ? 'Official Speaker DP Generator' : 'Official Social DP Generator'}</span>
             </div>
           </a>
 
@@ -236,87 +232,40 @@ function GefLandingAndGenerator() {
             {/* Compact Studio Banner */}
             <div className="studio-intro">
               <div className="gef-eyebrow" style={{ marginBottom: 12 }}>
-                <Sparkles size={13} /> Global Entrepreneurs Forum · GEF Pune 2027
+                <Sparkles size={13} />{' '}
+                {isSpeaker
+                  ? 'Global Entrepreneurs Forum · Official Speaker Portal'
+                  : 'Global Entrepreneurs Forum · GEF Pune 2027'}
               </div>
-              <h1 className="studio-title">Create Your Official GEF Pune 2027 DP</h1>
+              <h1 className="studio-title">
+                {isSpeaker
+                  ? 'Create Your Official GEF Pune 2027 Speaker DP'
+                  : 'Create Your Official GEF Pune 2027 DP'}
+              </h1>
               <p className="studio-subtitle">
-                Personalise your official profile DP and social media poster in seconds — <strong>{GEF_EVENT.dates}</strong> at <strong>{GEF_EVENT.venue}</strong>.
+                {isSpeaker ? (
+                  <>
+                    Personalise and share your official <strong>Speaker</strong> profile DP and social poster —{' '}
+                    <strong>{GEF_EVENT.dates}</strong> at <strong>{GEF_EVENT.venue}</strong>.
+                  </>
+                ) : (
+                  <>
+                    Personalise your official profile DP and social media poster in seconds —{' '}
+                    <strong>{GEF_EVENT.dates}</strong> at <strong>{GEF_EVENT.venue}</strong>.
+                  </>
+                )}
               </p>
             </div>
 
             <CountdownStrip />
 
             <div className="studio-layout">
-              {/* Left Column: Steps 1 - 4 */}
+              {/* Left Column: Step 1 (Details) & Step 2 (Photo) */}
               <div className="studio-panel">
                 <div className="step-block">
                   <div className="step-heading">
                     <span className="step-badge">1</span>
-                    <h3>Participant Category</h3>
-                  </div>
-
-                  <div className="category-grid" role="radiogroup" aria-label="Participant Category">
-                    {PARTICIPANT_CATEGORIES.map((category) => (
-                      <button
-                        key={category}
-                        type="button"
-                        role="radio"
-                        aria-checked={formData.category === category}
-                        className={`category-btn ${formData.category === category ? 'active' : ''}`}
-                        onClick={() => setFormData((prev) => ({ ...prev, category }))}
-                      >
-                        {category}
-                      </button>
-                    ))}
-                  </div>
-
-                  {formData.category === 'Custom / Other' && (
-                    <div className="field-group" style={{ marginTop: 12, marginBottom: 0 }}>
-                      <label htmlFor="custom-category-input">Custom Category Label *</label>
-                      <input
-                        id="custom-category-input"
-                        type="text"
-                        placeholder="e.g. Keynote Panelist, Jury Member, Trade Delegate"
-                        value={formData.customCategory}
-                        onChange={(e) =>
-                          setFormData((prev) => ({ ...prev, customCategory: e.target.value }))
-                        }
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div className="step-block">
-                  <div className="step-heading">
-                    <span className="step-badge">2</span>
-                    <h3>Photograph Upload &amp; Positioning</h3>
-                  </div>
-
-                  <PhotoCropper
-                    photo={formData.photo}
-                    crop={formData.crop}
-                    onPhotoChange={(photo) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        photo,
-                        crop: { zoom: 1, panX: 0, panY: 0 },
-                      }))
-                    }
-                    onCropChange={(crop) => setFormData((prev) => ({ ...prev, crop }))}
-                    onRemovePhoto={() =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        photo: null,
-                        crop: { zoom: 1, panX: 0, panY: 0 },
-                      }))
-                    }
-                  />
-                </div>
-
-                <div className="step-block">
-                  <div className="step-heading">
-                    <span className="step-badge">3</span>
-                    <h3>Participant Information</h3>
+                    <h3>{isSpeaker ? 'Speaker Information' : 'Your Information'}</h3>
                   </div>
 
                   <div className="field-group">
@@ -372,6 +321,33 @@ function GefLandingAndGenerator() {
                       />
                     </div>
                   </div>
+                </div>
+
+                <div className="step-block">
+                  <div className="step-heading">
+                    <span className="step-badge">2</span>
+                    <h3>Photograph Upload &amp; Positioning</h3>
+                  </div>
+
+                  <PhotoCropper
+                    photo={formData.photo}
+                    crop={formData.crop}
+                    onPhotoChange={(photo) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        photo,
+                        crop: { zoom: 1, panX: 0, panY: 0 },
+                      }))
+                    }
+                    onCropChange={(crop) => setFormData((prev) => ({ ...prev, crop }))}
+                    onRemovePhoto={() =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        photo: null,
+                        crop: { zoom: 1, panX: 0, panY: 0 },
+                      }))
+                    }
+                  />
                 </div>
 
                 <div>
@@ -436,7 +412,7 @@ function GefLandingAndGenerator() {
 
                 {activeFormat === 'profile' && (
                   <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', textAlign: 'center', marginTop: 10 }}>
-                    Circular avatar frame with <strong>I AM ATTENDING</strong>, <strong>GEF Pune 2027</strong>, dates (<strong>15–17 Jan 2027</strong>), and official GEF emblem.
+                    Circular avatar frame with <strong>{isSpeaker ? 'OFFICIAL SPEAKER' : 'I AM ATTENDING'}</strong>, <strong>GEF Pune 2027</strong>, dates (<strong>15–17 Jan 2027</strong>), and official GEF emblem.
                   </p>
                 )}
 
@@ -695,7 +671,8 @@ function AdminDashboard() {
 const App = () => {
   return (
     <Routes>
-      <Route path="/" element={<GefLandingAndGenerator />} />
+      <Route path="/" element={<GefLandingAndGenerator key="delegate" mode="delegate" />} />
+      <Route path="/speaker" element={<GefLandingAndGenerator key="speaker" mode="speaker" />} />
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route
         path="/admin/*"
