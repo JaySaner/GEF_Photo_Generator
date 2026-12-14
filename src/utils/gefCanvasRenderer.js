@@ -21,14 +21,14 @@ const STATS_BAR_ITEMS = [
   { value: '25+', line1: 'Countries', line2: 'Represented', isGold: true },
 ];
 
-// Story/Status 3x2 grid uses Navy-Gold-Navy checker columns matching reference layout
+// Row 1: Navy, Gold, Navy | Row 2: Gold, Navy, Gold
 const STORY_STATS_ITEMS = [
   { value: '3,000+', label: 'Entrepreneurs', isGold: false },
   { value: '120+', label: 'Speakers', isGold: true },
   { value: '100+', label: 'Investors & VCs', isGold: false },
-  { value: '50+', label: 'Partners', isGold: false },
-  { value: '30+', label: 'Diplomats & Global Leaders', isGold: true },
-  { value: '25+', label: 'Countries Represented', isGold: false },
+  { value: '50+', label: 'Partners', isGold: true },
+  { value: '30+', label: 'Diplomats & Global Leaders', isGold: false },
+  { value: '25+', label: 'Countries Represented', isGold: true },
 ];
 
 const imageCache = new Map();
@@ -68,7 +68,7 @@ const drawRoundedRectPath = (ctx, x, y, w, h, r) => {
 
 const createGoldGradient = (ctx, x1, y1, x2, y2) => {
   const grad = ctx.createLinearGradient(x1, y1, x2, y2);
-  grad.addColorStop(0, '#DFC384');
+  grad.addColorStop(0, '#E3C789');
   grad.addColorStop(0.5, '#C9A45C');
   grad.addColorStop(1, '#AE8334');
   return grad;
@@ -155,7 +155,6 @@ const drawTextAlongArc = (ctx, text, cx, cy, r, startAngle, endAngle, isClockwis
 
 const drawSweepingCornerRibbons = (ctx, W, H, isVertical = false) => {
   ctx.save();
-  // Top-right sweeping gold ribbon
   const topGrad = createGoldGradient(ctx, W - 260, 0, W, 140);
   ctx.beginPath();
   ctx.moveTo(W - (isVertical ? 260 : 210), 0);
@@ -167,7 +166,6 @@ const drawSweepingCornerRibbons = (ctx, W, H, isVertical = false) => {
   ctx.globalAlpha = 0.72;
   ctx.fill();
 
-  // Top-left subtle gold curve
   ctx.beginPath();
   ctx.moveTo(0, isVertical ? 195 : 155);
   ctx.quadraticCurveTo(isVertical ? 140 : 105, isVertical ? 198 : 156, isVertical ? 320 : 230, isVertical ? 152 : 122);
@@ -177,7 +175,6 @@ const drawSweepingCornerRibbons = (ctx, W, H, isVertical = false) => {
   ctx.globalAlpha = 0.45;
   ctx.fill();
 
-  // Subtle architectural globe watermark rings
   ctx.globalAlpha = 1;
   ctx.strokeStyle = 'rgba(16, 29, 58, 0.035)';
   ctx.lineWidth = 2;
@@ -258,7 +255,6 @@ const drawCircularPortraitWithArc = (ctx, photoImg, cx, cy, r, crop = { zoom: 1,
   ctx.fill();
   ctx.restore();
 
-  // Outer sweeping gold metallic arc
   const goldGrad = createGoldGradient(ctx, cx - r, cy - r, cx + r, cy + r);
   ctx.save();
   ctx.beginPath();
@@ -268,7 +264,6 @@ const drawCircularPortraitWithArc = (ctx, photoImg, cx, cy, r, crop = { zoom: 1,
   ctx.lineCap = 'round';
   ctx.stroke();
 
-  // Secondary subtle outer arc highlight
   ctx.beginPath();
   ctx.arc(cx, cy, r + Math.max(22, r * 0.125), Math.PI * 0.9, Math.PI * 1.42);
   ctx.strokeStyle = 'rgba(201, 164, 92, 0.45)';
@@ -279,7 +274,6 @@ const drawCircularPortraitWithArc = (ctx, photoImg, cx, cy, r, crop = { zoom: 1,
 
   drawCroppedPortrait(ctx, photoImg, cx, cy, r, crop);
 
-  // Double metallic inner ring
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.strokeStyle = goldGrad;
@@ -294,7 +288,7 @@ const drawCircularPortraitWithArc = (ctx, photoImg, cx, cy, r, crop = { zoom: 1,
 };
 
 const drawCategoryBadge = (ctx, label, cx, centerY, fontSize = 18, padX = 24, height = 38) => {
-  const text = (label || 'DELEGATE').toUpperCase();
+  const text = (label || 'SPEAKER').toUpperCase();
   ctx.save();
   ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", Inter, sans-serif`;
   const textW = ctx.measureText(text).width;
@@ -325,14 +319,12 @@ const drawBottomSocialStrip = (ctx, W, barY, barH, scale = 1) => {
   ctx.fillStyle = COLORS.navyDeep;
   ctx.fillRect(0, barY, W, barH);
 
-  // Thin top gold hairline on footer
   ctx.fillStyle = createGoldGradient(ctx, 0, barY, W, barY);
   ctx.fillRect(0, barY, W, 2.5 * scale);
 
   const barCy = barY + barH / 2 + 1;
   const padX = Math.round(36 * scale);
 
-  // Left: Globe icon + official URL
   const globeX = padX + 10 * scale;
   const gr = 10 * scale;
   ctx.strokeStyle = COLORS.white;
@@ -356,7 +348,6 @@ const drawBottomSocialStrip = (ctx, W, barY, barH, scale = 1) => {
   ctx.font = `600 ${Math.round(18 * scale)}px Inter, sans-serif`;
   ctx.fillText('gefofficial.com/GEFPune2027', globeX + 18 * scale, barCy + 1);
 
-  // Right: Social Icons + /GEFPune2027
   ctx.textAlign = 'right';
   ctx.font = `600 ${Math.round(18 * scale)}px Inter, sans-serif`;
   ctx.fillStyle = COLORS.goldLight;
@@ -440,21 +431,21 @@ const drawSixStatsRow = (ctx, W, statsY, statsH, scale = 1) => {
 
     if (item.line2) {
       ctx.fillStyle = valueColor;
-      ctx.font = `800 ${Math.round(33 * scale)}px "Plus Jakarta Sans", Inter, sans-serif`;
+      ctx.font = `800 ${Math.round(31 * scale)}px "Plus Jakarta Sans", Inter, sans-serif`;
       ctx.fillText(item.value, cx, statsY + statsH * 0.34);
 
-      ctx.font = `700 ${Math.round(14.5 * scale)}px Inter, sans-serif`;
+      ctx.font = `700 ${Math.round(14 * scale)}px Inter, sans-serif`;
       ctx.fillStyle = labelColor;
       ctx.fillText(item.line1, cx, statsY + statsH * 0.62);
       ctx.fillText(item.line2, cx, statsY + statsH * 0.79);
     } else {
       ctx.fillStyle = valueColor;
-      ctx.font = `800 ${Math.round(34 * scale)}px "Plus Jakarta Sans", Inter, sans-serif`;
+      ctx.font = `800 ${Math.round(32 * scale)}px "Plus Jakarta Sans", Inter, sans-serif`;
       ctx.fillText(item.value, cx, statsY + statsH * 0.38);
 
-      ctx.font = `700 ${Math.round(15 * scale)}px Inter, sans-serif`;
+      ctx.font = `700 ${Math.round(14.5 * scale)}px Inter, sans-serif`;
       ctx.fillStyle = labelColor;
-      ctx.fillText(item.line1, cx, statsY + statsH * 0.69);
+      ctx.fillText(item.line1, cx, statsY + statsH * 0.70);
     }
   });
   ctx.restore();
@@ -505,50 +496,20 @@ const drawPartnersBanner = (ctx, partnersImg, x, y, maxW, maxH) => {
   ctx.restore();
 };
 
-// Delicate Pune heritage silhouette watermark at bottom of Story/Status card
-const drawPuneHeritageWatermark = (ctx, x, bottomY, width) => {
+const drawFourPointStar = (ctx, cx, cy, outerR, innerR, color) => {
   ctx.save();
-  const grad = ctx.createLinearGradient(0, bottomY - 96, 0, bottomY);
-  grad.addColorStop(0, 'rgba(181, 137, 50, 0.30)');
-  grad.addColorStop(1, 'rgba(181, 137, 50, 0.08)');
-  ctx.fillStyle = grad;
-
-  const cx = x + width / 2;
-  ctx.fillRect(x + 28, bottomY - 5, width - 56, 3);
-
-  const gateW = 226;
-  const gateH = 74;
-  const gx = cx - gateW / 2;
-  const gy = bottomY - gateH;
-  ctx.fillRect(gx, gy, gateW, gateH);
-
-  for (let i = 0; i < 9; i++) {
-    ctx.fillRect(gx + 4 + i * 25, gy - 10, 15, 10);
-  }
-
   ctx.beginPath();
-  ctx.arc(cx, bottomY - 26, 22, Math.PI, 0);
-  ctx.lineTo(cx + 22, bottomY);
-  ctx.lineTo(cx - 22, bottomY);
+  for (let i = 0; i < 8; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const ang = (i * Math.PI) / 4 - Math.PI / 2;
+    const x = cx + r * Math.cos(ang);
+    const y = cy + r * Math.sin(ang);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
   ctx.closePath();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.fillStyle = color;
   ctx.fill();
-
-  ctx.fillStyle = grad;
-  [cx - 178, cx + 122].forEach((tx) => {
-    ctx.fillRect(tx, bottomY - 54, 56, 54);
-    ctx.beginPath();
-    ctx.arc(tx + 28, bottomY - 54, 22, Math.PI, 0);
-    ctx.fill();
-  });
-
-  ctx.fillRect(x + 48, bottomY - 40, 26, 40);
-  ctx.fillRect(x + 82, bottomY - 58, 32, 58);
-  ctx.fillRect(x + 122, bottomY - 34, 24, 34);
-
-  ctx.fillRect(x + width - 146, bottomY - 36, 26, 36);
-  ctx.fillRect(x + width - 112, bottomY - 60, 30, 60);
-  ctx.fillRect(x + width - 74, bottomY - 42, 26, 42);
   ctx.restore();
 };
 
@@ -582,6 +543,162 @@ const drawPinIcon = (ctx, cx, topY, size) => {
   ctx.fillStyle = COLORS.white;
   ctx.fill();
   ctx.restore();
+};
+
+// Vector icons for Story/Status "CONNECTING THE ECOSYSTEM / CREATING OPPORTUNITIES"
+const drawIconMedallion = (ctx, cx, cy, drawGlyph) => {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 31, 0, Math.PI * 2);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(201, 164, 92, 0.75)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+  ctx.fillStyle = '#F0F4FA';
+  ctx.fill();
+  ctx.restore();
+  drawGlyph(ctx, cx, cy);
+};
+
+const drawPeopleIcon = (ctx, cx, cy) => {
+  drawIconMedallion(ctx, cx, cy, () => {
+    ctx.save();
+    ctx.fillStyle = COLORS.navyPrimary;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 8, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy + 12, 11, Math.PI, 0);
+    ctx.lineTo(cx + 11, cy + 15);
+    ctx.lineTo(cx - 11, cy + 15);
+    ctx.closePath();
+    ctx.fill();
+
+    [-14, 14].forEach((dx) => {
+      ctx.beginPath();
+      ctx.arc(cx + dx, cy - 4, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx + dx, cy + 12, 7.8, Math.PI, 0);
+      ctx.lineTo(cx + dx + 7.8, cy + 14.5);
+      ctx.lineTo(cx + dx - 7.8, cy + 14.5);
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.restore();
+  });
+};
+
+const drawPartnershipIcon = (ctx, cx, cy) => {
+  drawIconMedallion(ctx, cx, cy, () => {
+    ctx.save();
+    ctx.strokeStyle = COLORS.navyPrimary;
+    ctx.fillStyle = COLORS.navyPrimary;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Two interlocking handshake arms & clasped fingers
+    ctx.beginPath();
+    ctx.moveTo(cx - 19, cy - 3);
+    ctx.lineTo(cx - 11, cy - 10);
+    ctx.lineTo(cx + 1, cy - 2);
+    ctx.lineTo(cx - 8, cy + 8);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx + 19, cy - 3);
+    ctx.lineTo(cx + 11, cy - 10);
+    ctx.lineTo(cx - 1, cy - 2);
+    ctx.lineTo(cx + 8, cy + 8);
+    ctx.closePath();
+    ctx.fillStyle = COLORS.goldRich;
+    ctx.fill();
+
+    // Clasp lines
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.8;
+    [-4, 0, 4].forEach((offset) => {
+      ctx.beginPath();
+      ctx.moveTo(cx + offset - 2, cy + 1);
+      ctx.lineTo(cx + offset + 2, cy + 6);
+      ctx.stroke();
+    });
+    ctx.restore();
+  });
+};
+
+const drawOpportunitiesChartIcon = (ctx, cx, cy) => {
+  drawIconMedallion(ctx, cx, cy, () => {
+    ctx.save();
+    ctx.fillStyle = COLORS.navyPrimary;
+    [
+      { x: cx - 14, h: 9 },
+      { x: cx - 5, h: 14 },
+      { x: cx + 4, h: 19 },
+      { x: cx + 13, h: 24 },
+    ].forEach((b) => {
+      ctx.fillRect(b.x - 2.8, cy + 15 - b.h, 5.6, b.h);
+    });
+
+    ctx.strokeStyle = COLORS.goldRich;
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 16, cy - 2);
+    ctx.quadraticCurveTo(cx, cy - 6, cx + 14, cy - 16);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(cx + 8, cy - 16);
+    ctx.lineTo(cx + 15, cy - 17);
+    ctx.lineTo(cx + 14, cy - 10);
+    ctx.stroke();
+    ctx.restore();
+  });
+};
+
+const drawImpactGlobeIcon = (ctx, cx, cy) => {
+  drawIconMedallion(ctx, cx, cy, () => {
+    ctx.save();
+    ctx.strokeStyle = COLORS.navyPrimary;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 4, 10.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - 10.5, cy - 4);
+    ctx.lineTo(cx + 10.5, cy - 4);
+    ctx.moveTo(cx, cy - 14.5);
+    ctx.lineTo(cx, cy + 6.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 4, 5, 10.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = COLORS.goldRich;
+    ctx.beginPath();
+    ctx.moveTo(cx - 18, cy + 4);
+    ctx.quadraticCurveTo(cx - 15, cy + 16, cx - 2, cy + 16);
+    ctx.lineTo(cx - 2, cy + 12);
+    ctx.quadraticCurveTo(cx - 11, cy + 12, cx - 14, cy + 2);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx + 18, cy + 4);
+    ctx.quadraticCurveTo(cx + 15, cy + 16, cx + 2, cy + 16);
+    ctx.lineTo(cx + 2, cy + 12);
+    ctx.quadraticCurveTo(cx + 11, cy + 12, cx + 14, cy + 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  });
 };
 
 // ── 1. Square Poster Layout (Instagram Post 1080×1080 & LinkedIn 1200×1200) ──
@@ -620,11 +737,11 @@ const renderSquarePosterLayout = (ctx, W, H, data, logoImg, photoImg, qrImg, par
   ctx.stroke();
   ctx.restore();
 
-  // 2. Middle Split: Portrait Left + Editorial Copy Right
+  // 2. Middle Split: Portrait Left + Highlighted I'M ATTENDING GLOBAL ENTREPRENEURS FORUM PUNE
   const showBadge = Boolean(data.showCategoryBadge);
   const cx = 278 * s;
-  const cy = (showBadge ? 336 : 346) * s;
-  const r = (showBadge ? 184 : 192) * s;
+  const cy = (showBadge ? 334 : 344) * s;
+  const r = (showBadge ? 182 : 190) * s;
   drawCircularPortraitWithArc(ctx, photoImg, cx, cy, r, data.crop, 8 * s);
   if (showBadge) {
     drawCategoryBadge(ctx, data.categoryLabel, cx, cy + r + 14 * s, Math.round(18 * s), 22 * s, 36 * s);
@@ -635,11 +752,21 @@ const renderSquarePosterLayout = (ctx, W, H, data, logoImg, photoImg, qrImg, par
   ctx.save();
   ctx.textAlign = 'left';
 
-  ctx.font = `800 ${Math.round((showBadge ? 23 : 26) * s)}px "Plus Jakarta Sans", Inter, sans-serif`;
-  ctx.fillStyle = COLORS.goldRich;
-  ctx.fillText(showBadge ? 'JOIN ME AS A SPEAKER AT' : 'JOIN ME AT THE', tx, 180 * s);
+  // Highlighted "I'M ATTENDING" pill/ribbon
+  const badgeText = showBadge ? "I'M ATTENDING AS SPEAKER" : "I'M ATTENDING";
+  ctx.font = `800 ${Math.round((showBadge ? 19 : 22) * s)}px "Plus Jakarta Sans", Inter, sans-serif`;
+  const badgeW = ctx.measureText(badgeText).width + 30 * s;
+  drawRoundedRectPath(ctx, tx, 146 * s, badgeW, 38 * s, 19 * s);
+  ctx.fillStyle = createGoldGradient(ctx, tx, 146 * s, tx + badgeW, 184 * s);
+  ctx.fill();
 
-  ctx.font = `800 ${Math.round(37 * s)}px "Plus Jakarta Sans", Inter, sans-serif`;
+  ctx.fillStyle = COLORS.navyDeep;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(badgeText, tx + 15 * s, 165 * s);
+  ctx.textBaseline = 'alphabetic';
+
+  // Bold Highlighted Event Headline (no "IN INDIA")
+  ctx.font = `800 ${Math.round(39 * s)}px "Plus Jakarta Sans", Inter, sans-serif`;
   ctx.fillStyle = COLORS.navyPrimary;
   ctx.fillText('GLOBAL', tx, 232 * s);
 
@@ -647,26 +774,28 @@ const renderSquarePosterLayout = (ctx, W, H, data, logoImg, photoImg, qrImg, par
   ctx.fillText('ENTREPRENEURS', tx, 282 * s);
 
   ctx.fillStyle = COLORS.navyPrimary;
-  ctx.fillText('FORUM IN', tx, 332 * s);
-  ctx.fillText('PUNE, INDIA.', tx, 382 * s);
+  ctx.fillText('FORUM', tx, 332 * s);
+  const forumW = ctx.measureText('FORUM ').width;
+  ctx.fillStyle = COLORS.goldRich;
+  ctx.fillText('PUNE', tx + forumW, 332 * s);
 
-  ctx.fillStyle = createGoldGradient(ctx, tx, 408 * s, tx + 110 * s, 408 * s);
-  ctx.fillRect(tx, 408 * s, 108 * s, 5 * s);
+  ctx.fillStyle = createGoldGradient(ctx, tx, 360 * s, tx + 114 * s, 360 * s);
+  ctx.fillRect(tx, 360 * s, 114 * s, 5 * s);
 
   const displayName = (data.name || 'YOUR FULL NAME').toUpperCase();
-  const nameSize = fitFontSize(ctx, displayName, maxTextW, 800, '"Plus Jakarta Sans", Inter, sans-serif', Math.round(36 * s), Math.round(22 * s));
+  const nameSize = fitFontSize(ctx, displayName, maxTextW, 800, '"Plus Jakarta Sans", Inter, sans-serif', Math.round(38 * s), Math.round(22 * s));
   ctx.font = `800 ${nameSize}px "Plus Jakarta Sans", Inter, sans-serif`;
   ctx.fillStyle = COLORS.navyPrimary;
-  ctx.fillText(displayName, tx, 458 * s);
+  ctx.fillText(displayName, tx, 416 * s);
 
-  let detailY = 492 * s;
+  let detailY = 452 * s;
   if (data.designation?.trim()) {
-    ctx.font = `700 ${Math.round(20 * s)}px Inter, sans-serif`;
+    ctx.font = `700 ${Math.round(21 * s)}px Inter, sans-serif`;
     ctx.fillStyle = COLORS.goldRich;
     const lines = wrapLines(ctx, data.designation.trim().toUpperCase(), maxTextW, 2);
     lines.forEach((line) => {
       ctx.fillText(line, tx, detailY);
-      detailY += 25 * s;
+      detailY += 26 * s;
     });
   }
 
@@ -679,171 +808,55 @@ const renderSquarePosterLayout = (ctx, W, H, data, logoImg, photoImg, qrImg, par
   }
   ctx.restore();
 
-  // 3. Larger Presenting Partner & Hosted By Banner (78% width, generous height!)
+  // 3. Presenting Partner & Hosted By Banner
   const partnersW = 842 * s;
-  const partnersH = 154 * s;
+  const partnersH = 152 * s;
   drawPartnersBanner(ctx, partnersImg, 34 * s, 594 * s, partnersW, partnersH);
 
-  // 4. Theme Band + Official Attached QR Code
-  const taglineY = 774 * s;
-  const taglineH = 74 * s;
+  // 4. Two-Line Theme Band ("Connecting Entrepreneurs to the World of Possibilities" + "Connect. Capital. Market.")
+  const taglineY = 772 * s;
+  const taglineH = 98 * s;
   ctx.fillStyle = '#EEF3F8';
   ctx.fillRect(0, taglineY, W, taglineH);
 
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.round(23 * s)}px "Plus Jakarta Sans", Inter, sans-serif`;
+  const textAreaCx = (W - 184 * s) / 2;
+  ctx.font = `800 ${Math.round(24 * s)}px "Plus Jakarta Sans", Inter, sans-serif`;
   ctx.fillStyle = COLORS.navyPrimary;
-  ctx.fillText('From Rural Bharat to Global Markets  •  Connect. Capital. Market.', (W - 180 * s) / 2, taglineY + taglineH / 2);
+  ctx.fillText('Connecting Entrepreneurs to the World of Possibilities', textAreaCx, taglineY + 34 * s);
+
+  ctx.font = `700 ${Math.round(21 * s)}px "Plus Jakarta Sans", Inter, sans-serif`;
+  ctx.fillStyle = COLORS.goldRich;
+  ctx.fillText('Connect. Capital. Market.', textAreaCx, taglineY + 68 * s);
   ctx.restore();
 
-  const qrSize = 144 * s;
-  drawQrCard(ctx, qrImg, W - qrSize - 28 * s, 692 * s, qrSize);
+  const qrSize = 148 * s;
+  drawQrCard(ctx, qrImg, W - qrSize - 26 * s, 692 * s, qrSize);
 
-  // 5. Six Official Statistics Bar (flush with footer)
-  const statsY = 848 * s;
-  const statsH = 142 * s;
-  drawSixStatsRow(ctx, W, statsY, statsH, s);
+  // 5. Reduced-Height 6 Official Statistics Bar (flush with footer)
+  const statsY = 870 * s;
+  const statsH = 122 * s;
+  drawSixStatsRow(ctx, W, statsY, statsH, s * 0.94);
 
   // 6. Bottom Dark Navy Website & Social Strip
   drawBottomSocialStrip(ctx, W, statsY + statsH, H - (statsY + statsH), s);
 };
 
-const drawFourPointStar = (ctx, cx, cy, outerR, innerR, color) => {
-  ctx.save();
-  ctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const r = i % 2 === 0 ? outerR : innerR;
-    const ang = (i * Math.PI) / 4 - Math.PI / 2;
-    const x = cx + r * Math.cos(ang);
-    const y = cy + r * Math.sin(ang);
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.restore();
-};
-
-const drawProfilePuneFortress = (ctx, cx, bottomY) => {
-  ctx.save();
-  // Soft distant Pune hills behind fortress
-  ctx.fillStyle = 'rgba(134, 162, 198, 0.28)';
-  ctx.beginPath();
-  ctx.moveTo(cx - 345, bottomY);
-  ctx.quadraticCurveTo(cx - 220, bottomY - 125, cx - 90, bottomY - 58);
-  ctx.quadraticCurveTo(cx + 20, bottomY - 115, cx + 165, bottomY - 65);
-  ctx.quadraticCurveTo(cx + 260, bottomY - 120, cx + 345, bottomY - 30);
-  ctx.lineTo(cx + 345, bottomY);
-  ctx.closePath();
-  ctx.fill();
-
-  // Subtle foliage silhouettes on left and right
-  ctx.fillStyle = '#1B386B';
-  [
-    [cx - 210, bottomY - 26, 26],
-    [cx - 178, bottomY - 38, 32],
-    [cx - 148, bottomY - 22, 22],
-    [cx + 146, bottomY - 24, 24],
-    [cx + 178, bottomY - 38, 32],
-    [cx + 212, bottomY - 26, 26],
-  ].forEach(([tx, ty, tr]) => {
-    ctx.beginPath();
-    ctx.arc(tx, ty, tr, 0, Math.PI * 2);
-    ctx.fill();
-  });
-
-  // Shaniwar Wada / Pune fortress gate in crisp navy & white highlights
-  const fortW = 248;
-  const fortH = 92;
-  const fx = cx - fortW / 2;
-  const fy = bottomY - fortH;
-
-  ctx.fillStyle = '#FFFFFF';
-  ctx.strokeStyle = '#10244D';
-  ctx.lineWidth = 2.5;
-  ctx.fillRect(fx, fy + 16, fortW, fortH - 16);
-  ctx.strokeRect(fx, fy + 16, fortW, fortH - 16);
-
-  // Dark navy stone base & upper parapet
-  ctx.fillStyle = '#10244D';
-  ctx.fillRect(fx, fy + 10, fortW, 14);
-  for (let i = 0; i < 11; i++) {
-    ctx.fillRect(fx + 4 + i * 22.5, fy, 13, 10);
-  }
-
-  // Left & Right octagonal bastions
-  [fx - 18, fx + fortW - 34].forEach((bx) => {
-    ctx.fillStyle = '#F8FAFC';
-    ctx.fillRect(bx, fy + 8, 52, fortH - 8);
-    ctx.strokeRect(bx, fy + 8, 52, fortH - 8);
-    ctx.fillStyle = '#10244D';
-    ctx.fillRect(bx - 2, fy + 4, 56, 10);
-    for (let j = 0; j < 4; j++) {
-      ctx.fillRect(bx + 1 + j * 13.5, fy - 4, 8, 8);
-    }
-    // Vertical slit windows
-    ctx.fillRect(bx + 14, fy + 26, 5, 16);
-    ctx.fillRect(bx + 32, fy + 26, 5, 16);
-  });
-
-  // Central arched doorway
-  ctx.beginPath();
-  ctx.arc(cx, bottomY - 34, 24, Math.PI, 0);
-  ctx.lineTo(cx + 24, bottomY);
-  ctx.lineTo(cx - 24, bottomY);
-  ctx.closePath();
-  ctx.fillStyle = '#10244D';
-  ctx.fill();
-
-  // Flagpole + Indian Tricolor Flag at summit
-  const poleX = cx;
-  const poleTop = fy - 44;
-  ctx.strokeStyle = '#64748B';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(poleX, fy);
-  ctx.lineTo(poleX, poleTop);
-  ctx.stroke();
-
-  const fw = 30;
-  const fh = 18;
-  ctx.fillStyle = '#FF9933';
-  ctx.fillRect(poleX + 1, poleTop + 1, fw, fh / 3);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(poleX + 1, poleTop + 1 + fh / 3, fw, fh / 3);
-  ctx.fillStyle = '#138808';
-  ctx.fillRect(poleX + 1, poleTop + 1 + (fh * 2) / 3, fw, fh / 3);
-  ctx.fillStyle = '#000080';
-  ctx.beginPath();
-  ctx.arc(poleX + 1 + fw / 2, poleTop + 1 + fh / 2, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.restore();
-};
-
-// ── 2. Enhanced Circular Profile Photo DP (1080×1080) ─────────────────────────
-// Matches the uploaded circular reference: Deep Navy outer backdrop, pearl-white
-// ring with "I AM ATTENDING", "GEF PUNE 2027", and "15–17 JAN 2027" + gold arc
-// dividers & 4-point stars, lower navy/gold ribbon waves, Pune Shaniwar Wada
-// fortress silhouette at bottom of inner portrait circle, and stacked official
-// GEF medallion at bottom-center.
+// ── 2. Circular Profile Photo DP (1080×1080) — Clean (No Shaniwar Wada) ──────
 const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
   const cx = W / 2;
   const cy = H / 2;
   const rOuter = 514;
   const rInner = 342;
 
-  // 1. Rich Deep Navy radial backdrop
   const bgRad = ctx.createRadialGradient(cx, cy, 240, cx, cy, 740);
   bgRad.addColorStop(0, '#142C5E');
   bgRad.addColorStop(1, '#06122B');
   ctx.fillStyle = bgRad;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Pearl-White Circular Ring
   const goldGrad = createGoldGradient(ctx, cx - rOuter, cy - rOuter, cx + rOuter, cy + rOuter);
   ctx.save();
   ctx.beginPath();
@@ -852,7 +865,7 @@ const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
   ctx.fill();
   ctx.clip();
 
-  // Lower Deep Navy wave across bottom third of the white ring
+  // Lower Deep Navy wave
   ctx.beginPath();
   ctx.moveTo(cx - rOuter, cy + 165);
   ctx.quadraticCurveTo(cx - 210, cy + 275, cx, cy + 375);
@@ -866,7 +879,7 @@ const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
   ctx.fillStyle = waveNavyGrad;
   ctx.fill();
 
-  // Sweeping Metallic Gold ribbons atop the navy wave
+  // Sweeping Metallic Gold ribbons
   const ribbonGold = ctx.createLinearGradient(cx - rOuter, cy + 160, cx + rOuter, cy + 360);
   ribbonGold.addColorStop(0, '#9E772C');
   ribbonGold.addColorStop(0.28, '#F1D693');
@@ -885,7 +898,6 @@ const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
   ctx.fill();
   ctx.restore();
 
-  // 3. Outer Metallic Gold Rim
   ctx.beginPath();
   ctx.arc(cx, cy, rOuter - 6, 0, Math.PI * 2);
   ctx.strokeStyle = goldGrad;
@@ -898,11 +910,9 @@ const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // 4. Curved Ring Typography (Deep Navy matching reference)
   const textRadius = (rOuter - 14 + rInner) / 2;
-
-  // Top center arc: I AM ATTENDING (or OFFICIAL SPEAKER on /speaker)
   const topArcText = data.showCategoryBadge && data.categoryLabel ? `OFFICIAL ${data.categoryLabel.toUpperCase()}` : 'I AM ATTENDING';
+
   drawTextAlongArc(
     ctx,
     topArcText,
@@ -948,7 +958,6 @@ const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
     1.8
   );
 
-  // Curved gold divider lines + 4-point gold stars on the white ring
   ctx.save();
   ctx.strokeStyle = COLORS.goldRich;
   ctx.lineWidth = 3;
@@ -975,7 +984,7 @@ const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
   });
   ctx.restore();
 
-  // 5. Inner Portrait Circle + Pune Shaniwar Wada Silhouette Overlay at Bottom
+  // Pure Portrait inside inner circle (Shaniwar Wada removed)
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
@@ -992,18 +1001,14 @@ const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
 
     ctx.fillStyle = 'rgba(130, 149, 178, 0.55)';
     ctx.beginPath();
-    ctx.arc(cx, cy - rInner * 0.2, rInner * 0.25, 0, Math.PI * 2);
+    ctx.arc(cx, cy - rInner * 0.16, rInner * 0.25, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(cx, cy + rInner * 0.65, rInner * 0.5, Math.PI, 0);
+    ctx.arc(cx, cy + rInner * 0.68, rInner * 0.5, Math.PI, 0);
     ctx.fill();
   }
-
-  // Pune Shaniwar Wada silhouette at bottom of portrait circle
-  drawProfilePuneFortress(ctx, cx, cy + rInner - 2);
   ctx.restore();
 
-  // Inner metallic Gold bevel ring
   ctx.beginPath();
   ctx.arc(cx, cy, rInner + 4, 0, Math.PI * 2);
   ctx.strokeStyle = goldGrad;
@@ -1016,7 +1021,7 @@ const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // 6. Bottom-Center Official GEF Medallion (Globe Crest + GLOBAL ENTREPRENEURS FORUM wordmark)
+  // Bottom-Center Official GEF Medallion
   const medCy = cy + rInner + 64;
   const medR = 114;
   ctx.save();
@@ -1033,14 +1038,12 @@ const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
   ctx.stroke();
 
   if (logoImg && logoImg.width > 0) {
-    // Official Globe + CE crest from left 33.6% of gef-logo.jpg
     const crestSrcW = Math.round(logoImg.width * 0.336);
     const crestSrcH = logoImg.height;
     const crestH = 88;
     const crestW = crestH * (crestSrcW / crestSrcH);
     ctx.drawImage(logoImg, 0, 0, crestSrcW, crestSrcH, cx - crestW / 2, medCy - 92, crestW, crestH);
 
-    // Official GLOBAL ENTREPRENEURS FORUM wordmark from right 36%..100% of gef-logo.jpg
     const wordSrcX = Math.round(logoImg.width * 0.355);
     const wordSrcW = logoImg.width - wordSrcX;
     const wordSrcH = logoImg.height;
@@ -1051,108 +1054,109 @@ const renderSquareProfileDP = (ctx, W, H, data, logoImg, photoImg) => {
   ctx.restore();
 };
 
-// ── 3. Reference-Matched Vertical 9:16 Story / Status Layout (1080 × 1920) ────
+// ── 3. Vertical 9:16 Story & WhatsApp Status (1080 × 1920) ────────────────────
 const renderVerticalStoryOrStatus = (ctx, W, H, data, logoImg, photoImg, qrImg, partnersImg, isWhatsAppStatus) => {
   drawWhiteExecutiveBackdrop(ctx, W, H, true);
-  const topOffset = isWhatsAppStatus ? 92 : 52;
+  const topOffset = isWhatsAppStatus ? 82 : 44;
 
   // 1. Header Band
   if (logoImg && logoImg.width > 0) {
-    const lh = 72;
+    const lh = 68;
     const lw = lh * (logoImg.width / logoImg.height);
     ctx.drawImage(logoImg, 44, topOffset, lw, lh);
   }
 
   ctx.save();
   ctx.textAlign = 'right';
-  ctx.font = '800 36px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.font = '800 35px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillStyle = COLORS.navyPrimary;
-  ctx.fillText('GEF PUNE 2027', W - 44, topOffset + 34);
-  ctx.font = '700 22px Inter, sans-serif';
+  ctx.fillText('GEF PUNE 2027', W - 44, topOffset + 32);
+  ctx.font = '700 21px Inter, sans-serif';
   ctx.fillStyle = COLORS.goldRich;
-  ctx.fillText('#GEFPune2027', W - 44, topOffset + 66);
+  ctx.fillText('#GEFPune2027', W - 44, topOffset + 64);
 
   ctx.strokeStyle = 'rgba(16, 29, 58, 0.14)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(44, topOffset + 90);
-  ctx.lineTo(W - 44, topOffset + 90);
+  ctx.moveTo(44, topOffset + 86);
+  ctx.lineTo(W - 44, topOffset + 86);
   ctx.stroke();
   ctx.restore();
 
-  // 2. Hero Circular Portrait + Category Badge (omit badge on Delegate layout)
+  // 2. Hero Circular Portrait
   const showBadge = Boolean(data.showCategoryBadge);
-  const r = showBadge ? 228 : 234;
-  const cy = topOffset + (showBadge ? 338 : 344);
+  const r = showBadge ? 204 : 212;
+  const cy = topOffset + (showBadge ? 308 : 314);
   drawCircularPortraitWithArc(ctx, photoImg, W / 2, cy, r, data.crop, 9);
   if (showBadge) {
-    drawCategoryBadge(ctx, data.categoryLabel, W / 2, cy + r + 14, 23, 32, 44);
+    drawCategoryBadge(ctx, data.categoryLabel, W / 2, cy + r + 12, 22, 30, 42);
   }
 
-  // 3. Joining Headline + Participant Name + Optional Credentials
+  // 3. I'M ATTENDING -> New Line: GLOBAL ENTREPRENEURS FORUM PUNE -> Participant Details
   ctx.save();
   ctx.textAlign = 'center';
-  let ty = cy + r + (showBadge ? 78 : 58);
-  ctx.font = '800 24px "Plus Jakarta Sans", Inter, sans-serif';
+  let ty = cy + r + (showBadge ? 64 : 48);
+
+  ctx.font = '800 26px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillStyle = COLORS.goldRich;
-  ctx.fillText(
-    showBadge ? 'SPEAKER AT GLOBAL ENTREPRENEURS FORUM' : 'JOINING AT GLOBAL ENTREPRENEURS FORUM',
-    W / 2,
-    ty
-  );
+  ctx.fillText(showBadge ? "I'M ATTENDING AS SPEAKER" : "I'M ATTENDING", W / 2, ty);
+
+  ty += 38;
+  ctx.font = '800 29px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillStyle = COLORS.navyPrimary;
+  ctx.fillText('GLOBAL ENTREPRENEURS FORUM PUNE', W / 2, ty);
 
   ty += 56;
   const displayName = (data.name || 'YOUR FULL NAME').toUpperCase();
-  const nameSize = fitFontSize(ctx, displayName, W - 120, 800, '"Plus Jakarta Sans", Inter, sans-serif', 50, 28);
+  const nameSize = fitFontSize(ctx, displayName, W - 120, 800, '"Plus Jakarta Sans", Inter, sans-serif', 48, 26);
   ctx.font = `800 ${nameSize}px "Plus Jakarta Sans", Inter, sans-serif`;
   ctx.fillStyle = COLORS.navyPrimary;
   ctx.fillText(displayName, W / 2, ty);
 
-  ty += 32;
+  ty += 30;
   if (data.designation?.trim()) {
-    ctx.font = '700 22px Inter, sans-serif';
+    ctx.font = '700 21px Inter, sans-serif';
     ctx.fillStyle = COLORS.goldRich;
     const lines = wrapLines(ctx, data.designation.trim(), W - 140, 2);
     lines.forEach((line) => {
       ctx.fillText(line, W / 2, ty);
-      ty += 28;
+      ty += 26;
     });
   }
 
   const orgLine = [(data.organisation || '').trim(), (data.country || '').trim()].filter(Boolean).join('  •  ');
   if (orgLine) {
-    const orgSize = fitFontSize(ctx, orgLine, W - 140, 600, 'Inter, sans-serif', 20, 15);
+    const orgSize = fitFontSize(ctx, orgLine, W - 140, 600, 'Inter, sans-serif', 19, 15);
     ctx.font = `600 ${orgSize}px Inter, sans-serif`;
     ctx.fillStyle = COLORS.textMuted;
     ctx.fillText(orgLine, W / 2, ty);
-    ty += 24;
+    ty += 20;
   }
 
-  // Centered Gold horizontal flourish bar under participant block
-  const barW = 280;
-  ctx.fillStyle = createGoldGradient(ctx, W / 2 - barW / 2, ty + 6, W / 2 + barW / 2, ty + 6);
-  drawRoundedRectPath(ctx, W / 2 - barW / 2, ty + 6, barW, 5, 2.5);
+  const barW = 260;
+  ctx.fillStyle = createGoldGradient(ctx, W / 2 - barW / 2, ty + 4, W / 2 + barW / 2, ty + 4);
+  drawRoundedRectPath(ctx, W / 2 - barW / 2, ty + 4, barW, 4.5, 2.25);
   ctx.fill();
   ctx.restore();
 
-  // 4. Bottom stack anchor calculation
-  const bottomLimit = isWhatsAppStatus ? H - 104 : H - 40;
-  const footerStripH = 74;
-  const statsGridH = 208;
-  const themeBandH = 102;
-  const partnersH = 148;
+  // 4. Bottom stack coordinates
+  const bottomLimit = isWhatsAppStatus ? H - 94 : H - 34;
+  const footerStripH = 70;
+  const statsGridH = 176;
+  const themeBandH = 98;
+  const partnersH = 122;
 
   const footerY = bottomLimit - footerStripH;
-  const statsY = footerY - 10 - statsGridH;
-  const themeBandY = statsY - themeBandH - 12;
-  const partnersY = themeBandY - partnersH - 14;
+  const statsY = footerY - 8 - statsGridH;
+  const themeBandY = statsY - themeBandH - 10;
+  const partnersY = themeBandY - partnersH - 12;
 
-  // 5. Central Executive Event Card (sized cleanly to eliminate dead space!)
+  // 5. Central Executive Event Card (100% filled with zero vacant gaps)
   const cardX = 44;
   const cardW = W - 88;
-  const cardTop = Math.max(ty + 26, topOffset + 818);
-  const cardBottom = partnersY - 14;
-  const cardH = Math.max(336, cardBottom - cardTop);
+  const cardTop = ty + 20;
+  const cardBottom = partnersY - 12;
+  const cardH = Math.max(460, cardBottom - cardTop);
 
   ctx.save();
   ctx.shadowColor = 'rgba(16, 29, 58, 0.1)';
@@ -1169,135 +1173,198 @@ const renderVerticalStoryOrStatus = (ctx, W, H, data, logoImg, photoImg, qrImg, 
   drawRoundedRectPath(ctx, cardX, cardTop, cardW, cardH, 18);
   ctx.clip();
 
-  // Delicate Pune heritage silhouette watermark along bottom edge of card
-  drawPuneHeritageWatermark(ctx, cardX, cardTop + cardH, cardW);
-
-  // Dark Navy Header Ribbon inside Card
-  ctx.fillStyle = createNavyGradient(ctx, cardX, cardTop, cardX + cardW, cardTop + 48);
-  ctx.fillRect(cardX, cardTop, cardW, 48);
+  // Header Ribbon
+  ctx.fillStyle = createNavyGradient(ctx, cardX, cardTop, cardX + cardW, cardTop + 44);
+  ctx.fillRect(cardX, cardTop, cardW, 44);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '800 18.5px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.font = '700 20px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillStyle = COLORS.goldLight;
-  ctx.fillText("BE PART OF INDIA'S LEADING ENTREPRENEURSHIP FORUM", W / 2, cardTop + 24);
+  ctx.fillText("Be Part of India's Leading Entrepreneurship Forum", W / 2, cardTop + 22);
 
-  // Two-column Dates & Venue row with icons
-  const infoRowY = cardTop + 72;
-  const midX = W / 2;
-
-  ctx.strokeStyle = 'rgba(201, 164, 92, 0.5)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(midX, infoRowY);
-  ctx.lineTo(midX, infoRowY + 58);
+  // Two-column Dates & Venue banner
+  const infoBoxY = cardTop + 56;
+  const infoBoxH = 68;
+  drawRoundedRectPath(ctx, cardX + 22, infoBoxY, cardW - 44, infoBoxH, 12);
+  ctx.fillStyle = '#F5F8FC';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(16, 29, 58, 0.08)';
+  ctx.lineWidth = 1.2;
   ctx.stroke();
 
-  drawCalendarIcon(ctx, cardX + 78, infoRowY + 6, 42);
-  ctx.textAlign = 'left';
-  ctx.font = '800 24px "Plus Jakarta Sans", Inter, sans-serif';
-  ctx.fillStyle = COLORS.navyPrimary;
-  ctx.fillText('15–17', cardX + 138, infoRowY + 18);
-  ctx.fillText('January 2027', cardX + 138, infoRowY + 46);
+  const midX = W / 2;
+  ctx.strokeStyle = 'rgba(201, 164, 92, 0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(midX, infoBoxY + 12);
+  ctx.lineTo(midX, infoBoxY + infoBoxH - 12);
+  ctx.stroke();
 
-  drawPinIcon(ctx, midX + 58, infoRowY + 6, 42);
+  drawCalendarIcon(ctx, cardX + 66, infoBoxY + 15, 38);
+  ctx.textAlign = 'left';
   ctx.font = '800 22px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillStyle = COLORS.navyPrimary;
-  ctx.fillText('The Orchid Hotel,', midX + 94, infoRowY + 18);
-  ctx.fillText('Balewadi, Pune', midX + 94, infoRowY + 46);
-
-  // 4 Executive Pillar / Action Pills
-  const pillY = infoRowY + 78;
-  const pillGap = 14;
-  const pillW = (cardW - 64 - pillGap * 3) / 4;
-  const pillH = 40;
-  const startPillX = cardX + 32;
-
-  ['CONNECT', 'CAPITAL', 'MARKET', 'GROW'].forEach((label, idx) => {
-    const px = startPillX + idx * (pillW + pillGap);
-    drawRoundedRectPath(ctx, px, pillY, pillW, pillH, 20);
-    ctx.fillStyle = '#F5F7FB';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(16, 29, 58, 0.14)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.font = '800 17px "Plus Jakarta Sans", Inter, sans-serif';
-    ctx.fillStyle = COLORS.navyPrimary;
-    ctx.fillText(label, px + pillW / 2, pillY + pillH / 2 + 1);
-  });
-
-  // Flanking gold divider + Global Platform Copy + Track Pills
-  const platY = pillY + 66;
-  ctx.textAlign = 'center';
-  ctx.font = '800 20px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillText('15–17 January 2027', cardX + 118, infoBoxY + 25);
+  ctx.font = '600 14.5px Inter, sans-serif';
   ctx.fillStyle = COLORS.goldRich;
-  ctx.fillText('A GLOBAL PLATFORM FOR CHANGE', W / 2, platY);
+  ctx.fillText('3-Day Global Summit', cardX + 118, infoBoxY + 48);
 
-  ctx.strokeStyle = 'rgba(201, 164, 92, 0.7)';
-  ctx.lineWidth = 2;
+  drawPinIcon(ctx, midX + 48, infoBoxY + 15, 38);
+  ctx.font = '800 20px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillStyle = COLORS.navyPrimary;
+  ctx.fillText('The Orchid Hotel,', midX + 80, infoBoxY + 25);
+  ctx.font = '600 15px Inter, sans-serif';
+  ctx.fillStyle = COLORS.textMuted;
+  ctx.fillText('Balewadi, Pune, India', midX + 80, infoBoxY + 48);
+
+  // Agenda at a Glance (2 rows × 3 rich executive cards)
+  const agendaY = infoBoxY + infoBoxH + 24;
+  ctx.textAlign = 'center';
+  ctx.font = '800 18px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillStyle = COLORS.goldRich;
+  ctx.fillText('AGENDA AT A GLANCE', W / 2, agendaY);
+
+  ctx.strokeStyle = 'rgba(201, 164, 92, 0.65)';
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.moveTo(cardX + 64, platY);
-  ctx.lineTo(W / 2 - 196, platY);
-  ctx.moveTo(W / 2 + 196, platY);
-  ctx.lineTo(cardX + cardW - 64, platY);
+  ctx.moveTo(cardX + 28, agendaY);
+  ctx.lineTo(W / 2 - 126, agendaY);
+  ctx.moveTo(W / 2 + 126, agendaY);
+  ctx.lineTo(cardX + cardW - 28, agendaY);
   ctx.stroke();
 
-  ctx.font = '600 18px Inter, sans-serif';
-  ctx.fillStyle = COLORS.navyPrimary;
-  ctx.fillText('Powering Viksit Bharat 2047  •  International Delegations', W / 2, platY + 32);
+  const agendaRows = [
+    [
+      { title: 'AI Track', sub: 'Enterprise & Global AI' },
+      { title: 'Defence Tech', sub: 'Innovation & Strategy' },
+      { title: 'Agri Entrepreneurship', sub: 'Rural Value & Trade' },
+    ],
+    [
+      { title: 'Education', sub: 'Future-Ready Skills' },
+      { title: 'Startup Ecosystem', sub: 'Scale & Capital' },
+      { title: 'Consulate Interaction', sub: 'Global Delegations', highlight: true },
+    ],
+  ];
+  const pillGapX = 12;
+  const pillW = (cardW - 56 - pillGapX * 2) / 3;
+  const pillH = 54;
+  const row1Y = agendaY + 18;
 
-  // 5 Conference Tracks pill row right above the Pune heritage silhouette (zero empty gap!)
-  const trackPillY = platY + 54;
-  if (trackPillY + 38 < cardTop + cardH - 18) {
-    const tracks = ['AI Track', 'Defence Tech', 'Agri', 'Education', 'Startups'];
-    const tGap = 10;
-    const tW = (cardW - 64 - tGap * 4) / 5;
-    const tH = 34;
-    tracks.forEach((tLabel, idx) => {
-      const txPos = cardX + 32 + idx * (tW + tGap);
-      drawRoundedRectPath(ctx, txPos, trackPillY, tW, tH, 17);
-      ctx.fillStyle = 'rgba(253, 249, 240, 0.92)';
+  agendaRows.forEach((rowItems, rIdx) => {
+    const py = row1Y + rIdx * (pillH + 10);
+    rowItems.forEach((item, cIdx) => {
+      const px = cardX + 28 + cIdx * (pillW + pillGapX);
+      drawRoundedRectPath(ctx, px, py, pillW, pillH, 11);
+      ctx.fillStyle = item.highlight ? '#FDF8EC' : '#F4F7FB';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(201, 164, 92, 0.65)';
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = item.highlight ? 'rgba(201, 164, 92, 0.85)' : 'rgba(16, 29, 58, 0.14)';
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      ctx.font = '700 14.5px "Plus Jakarta Sans", Inter, sans-serif';
+      // Crisp left accent strip inside track card
+      drawRoundedRectPath(ctx, px, py, 6, pillH, 3);
+      ctx.fillStyle = item.highlight ? COLORS.goldRich : COLORS.navyPrimary;
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.font = '800 17px "Plus Jakarta Sans", Inter, sans-serif';
       ctx.fillStyle = COLORS.navyPrimary;
-      ctx.fillText(tLabel, txPos + tW / 2, trackPillY + tH / 2 + 1);
+      ctx.fillText(item.title, px + pillW / 2 + 2, py + 20);
+
+      ctx.font = '600 13px Inter, sans-serif';
+      ctx.fillStyle = item.highlight ? COLORS.goldRich : COLORS.textMuted;
+      ctx.fillText(item.sub, px + pillW / 2 + 2, py + 39);
     });
-  }
+  });
+
+  // Full-Height Connecting the Ecosystem Feature Panel (fills all remaining space down to card bottom)
+  const ecoBoxTop = row1Y + pillH * 2 + 22;
+  const ecoBoxBottom = cardTop + cardH - 18;
+  const ecoBoxH = Math.max(200, ecoBoxBottom - ecoBoxTop);
+
+  drawRoundedRectPath(ctx, cardX + 22, ecoBoxTop, cardW - 44, ecoBoxH, 14);
+  const ecoGrad = ctx.createLinearGradient(cardX, ecoBoxTop, cardX, ecoBoxBottom);
+  ecoGrad.addColorStop(0, '#FAFBFD');
+  ecoGrad.addColorStop(1, '#FDF9F0');
+  ctx.fillStyle = ecoGrad;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(201, 164, 92, 0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  const ecoHeaderY = ecoBoxTop + Math.min(34, ecoBoxH * 0.16);
+  ctx.textAlign = 'center';
+  ctx.font = '800 24px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillStyle = COLORS.goldRich;
+  ctx.fillText('CONNECTING THE ECOSYSTEM', W / 2, ecoHeaderY);
+
+  ctx.font = '800 28px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.fillStyle = COLORS.navyPrimary;
+  ctx.fillText('CREATING OPPORTUNITIES', W / 2, ecoHeaderY + 34);
+
+  const iconRowY = ecoHeaderY + Math.max(82, (ecoBoxH - 110) * 0.45);
+  const ecoCols = [
+    { title: 'PEOPLE', sub1: 'Meaningful', sub2: 'Dialogue', drawIcon: drawPeopleIcon },
+    { title: 'PARTNERSHIPS', sub1: 'Strategic', sub2: 'Collaboration', drawIcon: drawPartnershipIcon },
+    { title: 'OPPORTUNITIES', sub1: 'New Markets', sub2: '& Investments', drawIcon: drawOpportunitiesChartIcon },
+    { title: 'IMPACT', sub1: 'Sustainable', sub2: 'Economic Growth', drawIcon: drawImpactGlobeIcon },
+  ];
+  const ecoColW = (cardW - 56) / 4;
+
+  ecoCols.forEach((col, idx) => {
+    const colCx = cardX + 28 + ecoColW * idx + ecoColW / 2;
+    col.drawIcon(ctx, colCx, iconRowY);
+
+    ctx.textAlign = 'center';
+    ctx.font = '800 16px "Plus Jakarta Sans", Inter, sans-serif';
+    ctx.fillStyle = COLORS.navyPrimary;
+    ctx.fillText(col.title, colCx, iconRowY + 50);
+
+    ctx.font = '600 14px Inter, sans-serif';
+    ctx.fillStyle = COLORS.textMuted;
+    ctx.fillText(col.sub1, colCx, iconRowY + 71);
+    ctx.fillText(col.sub2, colCx, iconRowY + 89);
+
+    if (idx < ecoCols.length - 1) {
+      const divX = cardX + 28 + ecoColW * (idx + 1);
+      ctx.strokeStyle = 'rgba(16, 29, 58, 0.12)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(divX, iconRowY - 24);
+      ctx.lineTo(divX, iconRowY + 90);
+      ctx.stroke();
+    }
+  });
   ctx.restore();
 
-  // 6. Presenting Partner & Hosted By Card (large crisp logos)
+  // 6. Presenting Partner & Hosted By Card
   drawPartnersBanner(ctx, partnersImg, 44, partnersY, W - 88, partnersH);
 
-  // 7. Theme Line + Official QR Code
+  // 7. Two-Line Theme Band ("Connecting Entrepreneurs to the World of Possibilities" + "Connect. Capital. Market.") + QR
   ctx.save();
   ctx.textAlign = 'center';
-  const themeTextCenterX = (W - 180) / 2 + 22;
-  ctx.font = 'italic 800 29px "Plus Jakarta Sans", Inter, sans-serif';
+  const themeTextCenterX = (W - 178) / 2 + 20;
+  ctx.font = '800 24px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillStyle = COLORS.navyPrimary;
-  ctx.fillText('From Rural Bharat to Global Markets', themeTextCenterX, themeBandY + 34);
+  ctx.fillText('Connecting Entrepreneurs to the World of Possibilities', themeTextCenterX, themeBandY + 30);
 
-  ctx.font = 'italic 700 25px "Plus Jakarta Sans", Inter, sans-serif';
+  ctx.font = 'italic 700 23px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillStyle = COLORS.goldRich;
-  ctx.fillText('Connect. Capital. Market.', themeTextCenterX, themeBandY + 70);
+  ctx.fillText('Connect. Capital. Market.', themeTextCenterX, themeBandY + 66);
 
   ctx.strokeStyle = 'rgba(201, 164, 92, 0.75)';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(56, themeBandY + 70);
-  ctx.lineTo(themeTextCenterX - 185, themeBandY + 70);
-  ctx.moveTo(themeTextCenterX + 185, themeBandY + 70);
-  ctx.lineTo(W - 190, themeBandY + 70);
+  ctx.moveTo(56, themeBandY + 66);
+  ctx.lineTo(themeTextCenterX - 178, themeBandY + 66);
+  ctx.moveTo(themeTextCenterX + 178, themeBandY + 66);
+  ctx.lineTo(W - 186, themeBandY + 66);
   ctx.stroke();
   ctx.restore();
 
-  drawQrCard(ctx, qrImg, W - 166, themeBandY - 8, 122);
+  drawQrCard(ctx, qrImg, W - 162, themeBandY - 8, 118);
 
-  // 8. Rounded 3×2 Metallic Navy & Gold Stats Grid (matching reference!)
+  // 8. Checkerboard 3×2 Navy & Gold Stats Grid (Row 1: Navy, Gold, Navy | Row 2: Gold, Navy, Gold)
   const gridX = 44;
   const gridW = W - 88;
   const colW = gridW / 3;
@@ -1321,15 +1388,14 @@ const renderVerticalStoryOrStatus = (ctx, W, H, data, logoImg, photoImg, qrImg, 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = item.isGold ? COLORS.navyDeep : COLORS.white;
-    ctx.font = '800 35px "Plus Jakarta Sans", Inter, sans-serif';
-    ctx.fillText(item.value, sx + colW / 2, sy + rowH * 0.37);
+    ctx.font = '800 32px "Plus Jakarta Sans", Inter, sans-serif';
+    ctx.fillText(item.value, sx + colW / 2, sy + rowH * 0.36);
 
-    ctx.font = '700 17px Inter, sans-serif';
+    ctx.font = '700 16px Inter, sans-serif';
     ctx.fillStyle = item.isGold ? COLORS.navyPrimary : 'rgba(255, 255, 255, 0.94)';
     ctx.fillText(item.label, sx + colW / 2, sy + rowH * 0.72);
   });
 
-  // Clean subtle grid hairlines
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -1357,8 +1423,8 @@ const renderLinkedInLandscape = (ctx, W, H, data, logoImg, photoImg, qrImg, part
 
   const showBadge = Boolean(data.showCategoryBadge);
   const portraitCx = 198;
-  const portraitCy = showBadge ? 224 : 238;
-  const r = showBadge ? 146 : 154;
+  const portraitCy = showBadge ? 220 : 234;
+  const r = showBadge ? 144 : 152;
   drawCircularPortraitWithArc(ctx, photoImg, portraitCx, portraitCy, r, data.crop, 7);
   if (showBadge) {
     drawCategoryBadge(ctx, data.categoryLabel, portraitCx, portraitCy + r + 14, 16, 20, 32);
@@ -1370,44 +1436,50 @@ const renderLinkedInLandscape = (ctx, W, H, data, logoImg, photoImg, qrImg, part
   if (logoImg && logoImg.width > 0) {
     const lh = 52;
     const lw = lh * (logoImg.width / logoImg.height);
-    ctx.drawImage(logoImg, rx, 22, lw, lh);
+    ctx.drawImage(logoImg, rx, 20, lw, lh);
   }
 
   ctx.save();
   ctx.textAlign = 'left';
   ctx.font = '800 26px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.fillStyle = COLORS.navyPrimary;
-  ctx.fillText('GEF PUNE 2027', rx + 188, 44);
+  ctx.fillText('GEF PUNE 2027', rx + 188, 42);
   ctx.font = '700 14.5px Inter, sans-serif';
   ctx.fillStyle = COLORS.goldRich;
-  ctx.fillText('15–17 JAN 2027  •  THE ORCHID HOTEL, BALEWADI, PUNE', rx + 188, 68);
+  ctx.fillText('15–17 JAN 2027  •  THE ORCHID HOTEL, BALEWADI, PUNE', rx + 188, 66);
 
   ctx.textAlign = 'right';
   ctx.font = '800 17px Inter, sans-serif';
   ctx.fillStyle = COLORS.navyPrimary;
-  ctx.fillText('#GEFPune2027', W - 32, 44);
+  ctx.fillText('#GEFPune2027', W - 32, 42);
 
   ctx.strokeStyle = 'rgba(16, 29, 58, 0.12)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(rx, 86);
-  ctx.lineTo(W - 32, 86);
+  ctx.moveTo(rx, 82);
+  ctx.lineTo(W - 32, 82);
   ctx.stroke();
 
   ctx.textAlign = 'left';
-  ctx.font = '800 17.5px "Plus Jakarta Sans", Inter, sans-serif';
+  const badgeText = showBadge ? "I'M ATTENDING AS SPEAKER  •  GLOBAL ENTREPRENEURS FORUM PUNE" : "I'M ATTENDING GLOBAL ENTREPRENEURS FORUM PUNE";
+  const badgeSize = fitFontSize(ctx, badgeText, rightMaxW, 800, '"Plus Jakarta Sans", Inter, sans-serif', 18, 13);
+  ctx.font = `800 ${badgeSize}px "Plus Jakarta Sans", Inter, sans-serif`;
   ctx.fillStyle = COLORS.goldRich;
-  ctx.fillText('JOIN ME AT GLOBAL ENTREPRENEURS FORUM  •  FROM RURAL BHARAT TO GLOBAL MARKETS', rx, 122);
+  ctx.fillText(badgeText, rx, 114);
+
+  ctx.font = '700 14px Inter, sans-serif';
+  ctx.fillStyle = COLORS.textMuted;
+  ctx.fillText('Connecting Entrepreneurs to the World of Possibilities  •  Connect. Capital. Market.', rx, 138);
 
   const displayName = (data.name || 'YOUR FULL NAME').toUpperCase();
-  const nameSize = fitFontSize(ctx, displayName, rightMaxW, 800, '"Plus Jakarta Sans", Inter, sans-serif', 40, 24);
+  const nameSize = fitFontSize(ctx, displayName, rightMaxW, 800, '"Plus Jakarta Sans", Inter, sans-serif', 38, 22);
   ctx.font = `800 ${nameSize}px "Plus Jakarta Sans", Inter, sans-serif`;
   ctx.fillStyle = COLORS.navyPrimary;
-  ctx.fillText(displayName, rx, 174);
+  ctx.fillText(displayName, rx, 184);
 
-  let ty = 208;
+  let ty = 216;
   if (data.designation?.trim()) {
-    ctx.font = '700 20px Inter, sans-serif';
+    ctx.font = '700 19px Inter, sans-serif';
     ctx.fillStyle = COLORS.goldRich;
     const lines = wrapLines(ctx, data.designation.trim(), rightMaxW, 2);
     lines.forEach((line) => {
@@ -1425,11 +1497,10 @@ const renderLinkedInLandscape = (ctx, W, H, data, logoImg, photoImg, qrImg, part
   }
   ctx.restore();
 
-  // Larger Presenting Partner & Hosted By banner
-  drawPartnersBanner(ctx, partnersImg, rx, 292, rightMaxW + 4, 124);
-  drawQrCard(ctx, qrImg, W - 140, 296, 114);
+  drawPartnersBanner(ctx, partnersImg, rx, 298, rightMaxW + 4, 124);
+  drawQrCard(ctx, qrImg, W - 140, 302, 114);
 
-  drawSixStatsRow(ctx, W, 440, 126, 0.92);
+  drawSixStatsRow(ctx, W, 452, 114, 0.88);
   drawBottomSocialStrip(ctx, W, 566, 61, 0.86);
 };
 

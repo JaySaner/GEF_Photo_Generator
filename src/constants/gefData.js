@@ -1,7 +1,7 @@
 export const GEF_EVENT = {
   brandName: 'Global Entrepreneurs Forum',
   shortName: 'GEF PUNE 2027',
-  theme: 'From Rural Bharat to Global Markets',
+  theme: 'Connecting Entrepreneurs to the World of Possibilities',
   supportingMessage: 'Powering Viksit Bharat 2047 through Connect, Capital, and Market Access.',
   pillarsLine: 'Connect. Capital. Market.',
   dates: '15, 16 & 17 January 2027',
@@ -138,7 +138,7 @@ export const WHATSAPP_PREFILLED_MESSAGE = `I'm excited to be part of GEF Pune 20
 
 Join us on 15, 16 & 17 January 2027 at The Orchid Hotel, Balewadi, Pune.
 
-From Rural Bharat to Global Markets.
+Connecting Entrepreneurs to the World of Possibilities.
 
 Connect. Capital. Market.
 
@@ -166,7 +166,7 @@ Looking forward to connecting with entrepreneurs, investors, global business lea
 15–17 January 2027
 The Orchid Hotel, Balewadi, Pune.
 
-From Rural Bharat to Global Markets.
+Connecting Entrepreneurs to the World of Possibilities.
 
 Connect. Capital. Market.
 
@@ -179,7 +179,7 @@ Know more: https://gefofficial.com/GEFPune2027
 15, 16 & 17 January 2027
 The Orchid Hotel, Balewadi, Pune
 
-From Rural Bharat to Global Markets.
+Connecting Entrepreneurs to the World of Possibilities.
 Connect. Capital. Market.
 
 Details: gefofficial.com/GEFPune2027
@@ -190,7 +190,7 @@ Details: gefofficial.com/GEFPune2027
 
 Dates: 15, 16 & 17 January 2027
 Venue: The Orchid Hotel, Balewadi, Pune, India
-Theme: From Rural Bharat to Global Markets
+Theme: Connecting Entrepreneurs to the World of Possibilities
 
 Powering Viksit Bharat 2047 through Connect, Capital, and Market Access.
 
