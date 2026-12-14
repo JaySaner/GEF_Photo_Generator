@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
     // Check initial auth status
     const checkAuth = async () => {
       try {
-        const res = await fetch('/api/auth/verify');
+        const res = await fetch('/api/auth/verify', { credentials: 'same-origin' });
         if (res.ok) {
           const data = await res.json();
           setUser(data.user);
@@ -31,6 +31,7 @@ export const AuthProvider = ({ children }) => {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify({ email, password })
       });
       
@@ -53,7 +54,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
     setUser(null);
   };
 

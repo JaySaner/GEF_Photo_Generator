@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
@@ -13,8 +14,11 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
 // ── Supabase Client (Server-Side Only) ───────────────────────────────────────
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
+const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+const supabaseKey =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  process.env.VITE_SUPABASE_ANON_KEY;
 let supabase = null;
 
 if (supabaseUrl && supabaseKey) {
@@ -28,13 +32,28 @@ if (supabaseUrl && supabaseKey) {
 }
 
 // ── Allowed Admins & Secret Helpers ──────────────────────────────────────────
-const getAllowedAdmins = () =>
-  (process.env.ADMIN_EMAILS || '')
+const DEFAULT_ADMIN_EMAILS = ['jaysaner14@gmail.com', 'omkarwaghmare737@gmail.com'];
+
+const getAllowedAdmins = () => {
+  const fromEnv = (process.env.ADMIN_EMAILS || '')
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
+  return fromEnv.length > 0 ? fromEnv : DEFAULT_ADMIN_EMAILS;
+};
 
-const getJwtSecret = () => process.env.JWT_SECRET || '';
+const getJwtSecret = () => {
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  const seed = process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD_HASH;
+  return seed ? crypto.createHash('sha256').update(seed).digest('hex') : '';
+};
+
+const timingSafeEquals = (a, b) => {
+  const bufA = Buffer.from(String(a));
+  const bufB = Buffer.from(String(b));
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+};
 
 // ── Auth Middleware ──────────────────────────────────────────────────────────
 const authenticateToken = (req, res, next) => {
@@ -63,21 +82,25 @@ app.post('/api/auth/login', async (req, res) => {
   const password = String(req.body?.password || '');
 
   const allowedAdmins = getAllowedAdmins();
-  if (allowedAdmins.length === 0) {
-    return res.status(500).json({ message: 'Admin access not configured' });
-  }
-
   if (!allowedAdmins.includes(email)) {
-    return res.status(403).json({ message: 'Access Denied' });
+    return res.status(403).json({ message: 'Access Denied: Unauthorized admin email' });
   }
 
+  const plainAdminPass = process.env.ADMIN_PASSWORD;
   const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH;
   const jwtSecret = getJwtSecret();
-  if (!adminPasswordHash || !jwtSecret) {
-    return res.status(500).json({ message: 'Server authentication secrets not configured' });
+
+  if ((!plainAdminPass && !adminPasswordHash) || !jwtSecret) {
+    return res.status(500).json({ message: 'Admin password secret is not configured on server' });
   }
 
-  const isValid = await bcrypt.compare(password, adminPasswordHash);
+  let isValid = false;
+  if (plainAdminPass) {
+    isValid = timingSafeEquals(password, plainAdminPass);
+  } else {
+    isValid = await bcrypt.compare(password, adminPasswordHash);
+  }
+
   if (!isValid) {
     return res.status(401).json({ message: 'Invalid credentials' });
   }
